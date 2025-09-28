@@ -23,11 +23,11 @@ const authenticateToken = async (req: AuthRequest, res: Response, next: NextFunc
   try {
     const decoded = jwt.verify(token, JWT_SECRET) as { userId: string };
     const user = await storage.getUser(decoded.userId);
-    
+
     if (!user) {
       return res.status(401).json({ message: "Invalid token" });
     }
-    
+
     req.user = user;
     next();
   } catch (error) {
@@ -40,7 +40,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/auth/signup", async (req, res) => {
     try {
       const validatedData = insertUserSchema.parse(req.body);
-      
+
       // Check if user already exists
       const existingUser = await storage.getUserByEmail(validatedData.email);
       if (existingUser) {
@@ -49,7 +49,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Hash password
       const hashedPassword = await bcrypt.hash(validatedData.password, 10);
-      
+
       // Create user
       const user = await storage.createUser({
         ...validatedData,
@@ -73,7 +73,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/auth/login", async (req, res) => {
     try {
       const validatedData = loginSchema.parse(req.body);
-      
+
       // Find user by email
       const user = await storage.getUserByEmail(validatedData.email);
       if (!user) {
@@ -113,7 +113,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/onboarding", authenticateToken, async (req: AuthRequest, res) => {
     try {
       const validatedData = onboardingSchema.parse(req.body);
-      
+
       const updatedUser = await storage.updateUser(req.user!.id, {
         industry: validatedData.industry,
         experienceLevel: validatedData.experienceLevel,
